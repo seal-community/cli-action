@@ -149,6 +149,13 @@ runs:
       env:
         CLI_DIR: ${{ steps.download.outputs.cli_dir }}
         CLI_PATH: ${{ steps.download.outputs.cli_path }}
+        CLI_VERSION: ${{ inputs.version }}
+        SEAL_CLI_PUBLIC_KEY_P384: |
+          -----BEGIN PUBLIC KEY-----
+          MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEQIcQ7AuO4Sv0g9O4H75eQ81/pBb8S2E1
+          GPMkUvM8sNKzfXxI7xMwecnZkulxS9TjJMBq41JI1bhXWDZHT8xe7uNa1NH1NY7V
+          ZRK5c7HA1EHYCsE74TEp8QgU5GWicAF/
+          -----END PUBLIC KEY-----
         SEAL_CLI_PUBLIC_KEY: |
           -----BEGIN PUBLIC KEY-----
           MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEYDZPJicyOmWP4o/Ul9joeSUMW3L
@@ -156,13 +163,20 @@ runs:
           -----END PUBLIC KEY-----
       run: |
         # the bundle is named like the binary: seal.sigstore.json, or seal.exe.sigstore.json on Windows
-        BUNDLE="${CLI_PATH}.sigstore.json"
+        BUNDLE="${CLI_PATH}.p384.sigstore.json"
+        KEY="${SEAL_CLI_PUBLIC_KEY_P384}"
+        DIGEST="sha384"
+        if [[ -n "${CLI_VERSION}" && "$(printf '%s\n' "${CLI_VERSION#v}" 0.3.398 | sort -V | head -1)" != "0.3.398" ]]; then
+          BUNDLE="${CLI_PATH}.sigstore.json"
+          KEY="${SEAL_CLI_PUBLIC_KEY}"
+          DIGEST="sha256"
+        fi
         if [[ ! -f "${BUNDLE}" ]]; then
           echo "::error::The Seal CLI release has no signature bundle ($(basename "${BUNDLE}")). Linux releases before v0.3.365 and Windows releases before v0.3.370 are unsigned; set verify_signature: false to run them"
           exit 1
         fi
-        printf '%s' "${SEAL_CLI_PUBLIC_KEY}" > "${CLI_DIR}/seal-cli.pub"
-        cosign verify-blob --key "${CLI_DIR}/seal-cli.pub" --bundle "${BUNDLE}" "${CLI_PATH}"
+        printf '%s' "${KEY}" > "${CLI_DIR}/seal-cli.pub"
+        cosign verify-blob --key "${CLI_DIR}/seal-cli.pub" --signature-digest-algorithm "${DIGEST}" --bundle "${BUNDLE}" "${CLI_PATH}"
     - name: "Verify CLI signature - macOS"
       if: runner.os == 'macOS' && inputs.verify_signature != 'false'
       shell: bash

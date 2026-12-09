@@ -73,10 +73,10 @@ Before it runs the CLI, the action checks that the download was signed by Seal S
 
 | Runner | What the action checks |
 | --- | --- |
-| Linux and Windows | It installs [cosign](https://github.com/sigstore/cosign) and verifies the signature bundle that ships with the CLI against Seal's public signing key, which is built into the action. Each signature is also recorded in Sigstore's public transparency log, Rekor, and linked from the [CLI release notes](https://github.com/seal-community/cli/releases). |
+| Linux and Windows | It installs [cosign](https://github.com/sigstore/cosign) and verifies the ECC NIST P-384 signature bundle that ships with the CLI against Seal's public signing key, which is built into the action. Releases before v0.3.398 carry only a P-256 signature, which the action checks against Seal's earlier P-256 key. Each signature is also recorded in Sigstore's public transparency log, Rekor, and linked from the [CLI release notes](https://github.com/seal-community/cli/releases). |
 | macOS | The installer and the `seal` binary must both be signed with Seal's Apple Developer ID (team `SNZS6SJMFA`), and the installer must be notarized by Apple. |
 
-Older CLI releases are not signed, so the check fails for them: Linux builds before v0.3.365 and Windows builds before v0.3.370. To run one of them, set `verify_signature: false`. To run the check yourself, see [Verifying the Linux download](https://docs.sealsecurity.io/setup-apps-os/cli-in-cicd/installing-the-cli#verifying-the-linux-download); the Windows check is the same, with `seal.exe` and `seal.exe.sigstore.json`.
+Older CLI releases are not signed, so the check fails for them: Linux builds before v0.3.365 and Windows builds before v0.3.370. To run one of them, set `verify_signature: false`. To run the check yourself, see [Verifying the Linux download](https://docs.sealsecurity.io/setup-apps-os/cli-in-cicd/installing-the-cli#verifying-the-linux-download); the Windows check is the same, with `seal.exe` and `seal.exe.p384.sigstore.json`.
 
 ## More examples
 
